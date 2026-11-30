@@ -32,7 +32,7 @@
 
       <!-- ── Sidebar ──────────────────────────────────────────────── -->
       <div class="col-lg-3">
-        <div class="filter-sidebar sticky-top" style="top:80px;">
+        <details class="at-catalogue-filter" open><summary>Search &amp; categories</summary><div class="filter-sidebar">
 
           <!-- Search -->
           <div class="filter-sidebar__block">
@@ -73,7 +73,7 @@
             </ul>
           </div>
 
-        </div>
+        </div></details>
       </div>
 
       <!-- ── Product grid ──────────────────────────────────────────── -->
@@ -87,7 +87,7 @@
         </div>
 
         {% if products.items %}
-          <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-4">
+          <div class="row row-cols-2 row-cols-xl-3 g-3 g-lg-4">
             {% for product in products.items %}
               {% include "partials/product_card.html" %}
             {% endfor %}
