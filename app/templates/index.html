@@ -10,8 +10,8 @@
       <div class="at-hero-layout">
         <div class="at-hero-copy">
           <div class="at-eyebrow"><span class="at-online-dot"></span> YOUR EVERYDAY TECH DESTINATION</div>
-          <h1>Make room for <span>better living.</span></h1>
-          <p>Discover electronics, appliances and power solutions that fit your space, your lifestyle and your budget.</p>
+          <h1>Technology for <span>better living.</span></h1>
+          <p>Shop electronics, home appliances, lighting and power solutions for your home and business.</p>
           <div class="at-hero-actions">
             <a class="at-primary" href="{{ url_for('products.catalogue') }}">Shop all products <i class="bi bi-arrow-up-right"></i></a>
             <a class="at-secondary" href="#at-categories">Explore categories <i class="bi bi-arrow-down"></i></a>
@@ -54,7 +54,7 @@
           <div>
             <span class="at-small-label">FIND WHAT YOU NEED</span>
             <h2>Explore product categories</h2>
-            <p>Browse TVs, audio, cooling, appliances and more whenever you're ready.</p>
+            <p>Find the right product for your space.</p>
           </div>
         </div>
         {% if categories %}
@@ -91,7 +91,7 @@
   {% if featured_products %}
   <section class="at-section at-products-section">
     <div class="container">
-      <div class="at-section-heading"><div><span class="at-small-label">SPOTLIGHT</span><h2>Worth a closer look<span class="at-period">.</span></h2><p>Discover featured picks from Aquila Tech.</p></div><a href="{{ url_for('products.catalogue') }}" class="at-text-link">See everything <i class="bi bi-arrow-up-right"></i></a></div>
+      <div class="at-section-heading"><div><span class="at-small-label">SPOTLIGHT</span><h2>Featured products</h2></div><a href="{{ url_for('products.catalogue') }}" class="at-text-link">See everything <i class="bi bi-arrow-up-right"></i></a></div>
       <div class="row row-cols-2 row-cols-lg-4 g-3 g-lg-4">{% for product in featured_products %}{% include "partials/product_card.html" %}{% endfor %}</div>
     </div>
   </section>
@@ -109,7 +109,7 @@
   {% if latest_products %}
   <section class="at-section at-products-section">
     <div class="container">
-      <div class="at-section-heading"><div><span class="at-small-label">FRESH ON THE SHELF</span><h2>Just added<span class="at-period">.</span></h2><p>Explore the newest listings in our catalogue.</p></div><a href="{{ url_for('products.catalogue') }}" class="at-text-link">Browse all <i class="bi bi-arrow-up-right"></i></a></div>
+      <div class="at-section-heading"><div><span class="at-small-label">FRESH ON THE SHELF</span><h2>New arrivals</h2></div><a href="{{ url_for('products.catalogue') }}" class="at-text-link">Browse all <i class="bi bi-arrow-up-right"></i></a></div>
       <div class="row row-cols-2 row-cols-lg-4 g-3 g-lg-4">{% for product in latest_products %}{% include "partials/product_card.html" %}{% endfor %}</div>
     </div>
   </section>
