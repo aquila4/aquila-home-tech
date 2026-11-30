@@ -11,7 +11,7 @@
       {% else %}
         <img src="{{ url_for('static', filename='images/default_product.jpg') }}" alt="{{ product.name }}" loading="lazy" class="pcard__img">
       {% endif %}
-      <div class="pcard__overlay"><span class="pcard__overlay-btn">View details</span></div>
+      
     </a>
     <div class="pcard__body">
       <span class="pcard__cat">{{ product.category.name }}</span>
@@ -20,8 +20,8 @@
         <span class="pcard__price">{{ product.formatted_price }}</span>
         {% if product.old_price and product.old_price > product.price %}<span class="pcard__old">₦{{ "{:,.0f}".format(product.old_price) }}</span>{% endif %}
       </div>
-      <a href="https://wa.me/{{ whatsapp_number }}?text={{ product.whatsapp_message|urlencode }}" target="_blank" rel="noopener noreferrer" class="pcard__btn">
-        <i class="bi bi-whatsapp me-1"></i> Enquire now
+      <a href="{{ url_for('products.detail', slug=product.slug) }}" class="pcard__btn at-card-view">
+        View details <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
       </a>
     </div>
   </article>
