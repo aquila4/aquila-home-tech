@@ -208,3 +208,55 @@ body{background:#fff;color:var(--at-ink);font-family:'DM Sans',sans-serif}
 @media(max-width:991px){.at-detail-grid{grid-template-columns:1fr 1fr;gap:1.6rem}.at-catalogue-filter{position:static}}
 @media(max-width:767px){.at-detail-grid{grid-template-columns:minmax(0,1fr);gap:1.4rem}.at-detail-crumb{padding:1rem 0;font-size:.75rem}.at-gallery-stage{border-radius:18px;aspect-ratio:1/1;max-height:440px}.at-detail-info h1{margin:.45rem 0 .7rem}.at-detail-info{padding:0}.at-detail-description{font-size:.94rem}.at-detail-related{margin-top:2.4rem}.at-thumb{flex-basis:62px;height:62px}.at-hero-copy{padding:.5rem 0}.at-hero-foot{margin-top:1.25rem}.at-section{padding:2.4rem 0}.at-benefits{display:flex;flex-wrap:wrap;gap:.7rem;padding:1rem 0}.at-benefits>div{flex:1 1 200px}.at-hero h1{margin:.9rem 0}.at-hero-actions{margin-top:1.25rem}.at-hero-display{border-radius:19px}.pcard .pcard__body{padding:.75rem!important}.pcard .pcard__name{font-size:.85rem}.pcard .pcard__price{font-size:.95rem}.pcard .at-card-view{font-size:.75rem;padding:.55rem!important}.pcard .pcard__img{padding:.5rem!important}.at-order,.at-inquire{font-size:.85rem}}
 @media(prefers-reduced-motion:reduce){.at-detail *, .pcard *{transition:none!important}}
+
+
+/* Aquila Tech — midnight navy, warm sand and teal retail palette. */
+:root{--aq-retail-navy:#10263c;--aq-retail-deep:#0b1b2d;--aq-retail-sand:#ede5d9;--aq-retail-cream:#faf4e9;--aq-retail-teal:#006c63;--aq-retail-mint:#77e2ce;--aq-retail-line:#d9cdbd;--at-blue:#006c63;--at-border:#d9cdbd}
+body{background:var(--aq-retail-sand);color:var(--aq-retail-navy)}
+.aq-navbar{background:var(--aq-retail-navy)!important;border-bottom:1px solid #33465a}
+.aq-navbar .navbar-brand img{background:#fff;border-radius:8px;padding:3px}
+.aq-navbar .navbar-brand .brand-name{color:#fff!important}
+.aq-navbar .navbar-brand .brand-tagline{color:#c5d4dd!important}
+.aq-navbar .navbar-nav .nav-link{color:#e7eef4!important}
+.aq-navbar .navbar-nav .nav-link:hover,.aq-navbar .navbar-nav .nav-link.active{color:#a8f5e5!important;background:#24445a}
+.aq-navbar .aq-search{background:#f4ede2!important;border-color:#d9cdbd}
+.aq-navbar .aq-search input{color:#10263c}
+.aq-navbar .aq-search input::placeholder{color:#5c6772}
+.aq-navbar .btn-whatsapp{background:#006c63!important;color:#fff!important}
+.aq-navbar .navbar-toggler{background:#24445a!important}
+.aq-navbar .navbar-toggler-icon{filter:none}
+.aq-navbar .dropdown-menu{background:#faf4e9!important;border-color:#d9cdbd}
+.aq-navbar .dropdown-menu .dropdown-item:hover{background:#e3d8c8;color:#006c63!important}
+.aq-footer{background:var(--aq-retail-deep)!important}
+body .showroom-home,body .showroom-detail{--show-ink:#10263c;--show-muted:#52606b;--show-surface:#e4d9ca;--show-blue:#006c63;--show-line:#d9cdbd;background:var(--aq-retail-sand)}
+.showroom-home .showroom-hero{background:linear-gradient(130deg,#10263c 0%,#183e50 100%);border:1px solid #23475b}
+.showroom-home .showroom-copy h1{color:#fff}
+.showroom-home .showroom-copy p{color:#d9e5ec}
+.showroom-home .showroom-primary{background:#77e2ce;color:#10263c}
+.showroom-home .showroom-primary:hover{background:#a5f3e3;color:#10263c}
+.showroom-home .showroom-feature{background:#faf4e9}
+.showroom-home .showroom-feature-photo{background:#fff}
+.showroom-home .showroom-feature-caption{background:#faf4e9}
+.showroom-home .showroom-search{background:#faf4e9;border:1px solid #d9cdbd}
+.showroom-home .showroom-search button{background:#10263c;color:#fff}
+.showroom-home .showroom-category{background:#faf4e9;border:1px solid #d9cdbd}
+.showroom-home .showroom-category:hover{background:#d9e9e2;color:#006c63}
+body .pcard{background:#faf4e9!important;border-color:#d9cdbd!important}
+body .pcard .pcard__img-link{background:#fff!important}
+body .pcard .pcard__body{background:#faf4e9}
+body .pcard .at-card-view{background:#10263c!important;color:#fff!important;border-color:#10263c!important}
+body .pcard .at-card-view:hover{background:#006c63!important;color:#fff!important;border-color:#006c63!important}
+body .showroom-home .pcard .at-card-view,body .showroom-detail .pcard .at-card-view{background:#10263c!important;color:#fff!important}
+body .showroom-home .pcard .at-card-view:hover,body .showroom-detail .pcard .at-card-view:hover{background:#006c63!important}
+.showroom-detail .at-detail-info{background:#faf4e9;border:1px solid #d9cdbd;border-radius:18px;padding:clamp(1.1rem,2.5vw,2rem)}
+.showroom-detail .at-gallery-stage{border-color:#d9cdbd}
+.showroom-detail .at-gallery-thumbs .at-thumb{background:#faf4e9;border-color:#d9cdbd}
+.showroom-detail .at-gallery-thumbs .at-thumb[aria-pressed=true]{border-color:#006c63}
+.showroom-detail .at-detail-actions .at-inquire{background:#e4d9ca;border-color:#d9cdbd}
+.showroom-detail .showroom-information{background:#faf4e9;border:1px solid #d9cdbd;border-radius:18px;padding:clamp(1.1rem,3vw,2rem)}
+.showroom-detail .showroom-information .at-specification dl>div:nth-child(odd){background:#ede5d9}
+.showroom-detail .showroom-mobile-order{background:#faf4e9;border-color:#d9cdbd}
+.at-catalogue-filter{background:#faf4e9;border-color:#d9cdbd}
+.at-catalogue-filter .filter-sidebar{background:transparent}
+.filter-category-list a.active,.filter-category-list a:hover{background:#e0eae4;color:#006c63}
+@media(max-width:767px){body .showroom-detail .at-detail-info{padding:1.15rem;border-radius:14px}body .showroom-detail .showroom-information{padding:1.1rem;border-radius:14px}}
