@@ -1,119 +1,74 @@
 {% extends "base.html" %}
-{% block title %}Aquila Tech — Electronics, Appliances & More{% endblock %}
+{% block title %}Electronics, Home Appliances & Power Solutions{% endblock %}
 {% block meta_description %}Shop electronics, smart TVs, soundbars, fans, lighting, power solutions and appliances with Aquila Tech. Browse products and enquire on WhatsApp.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/showroom.css') }}">{% endblock %}
 {% block content %}
-<div class="at-home">
-  <div class="at-announcement"><div class="container"><span><i class="bi bi-lightning-charge-fill"></i> TECH FOR REAL LIFE</span><span>Electronics · Home appliances · Lighting · Power</span><a href="{{ url_for('products.catalogue') }}">Shop the collection <i class="bi bi-arrow-up-right"></i></a></div></div>
+<div class="at-home showroom-home">
   {% set lead = (featured_products|first) or (latest_products|first) %}
-  <section class="at-hero">
-    <div class="container">
-      <div class="at-hero-layout">
-        <div class="at-hero-copy">
-          <div class="at-eyebrow"><span class="at-online-dot"></span> YOUR EVERYDAY TECH DESTINATION</div>
-          <h1>Technology for <span>better living.</span></h1>
-          <p>Shop electronics, home appliances, lighting and power solutions for your home and business.</p>
-          <div class="at-hero-actions">
-            <a class="at-primary" href="{{ url_for('products.catalogue') }}">Shop all products <i class="bi bi-arrow-up-right"></i></a>
-            <a class="at-secondary" href="#at-categories">Explore categories <i class="bi bi-arrow-down"></i></a>
-          </div>
-          <div class="at-hero-foot"><span><i class="bi bi-patch-check"></i> Product details before you buy</span><span><i class="bi bi-chat-dots"></i> Helpful WhatsApp support</span></div>
-        </div>
-        <div class="at-hero-display">
-          <div class="at-display-top"><span class="at-display-overline">THE AQUILA EDIT</span><span class="at-display-spark"><i class="bi bi-stars"></i></span></div>
-          {% if lead %}
-            <a class="at-lead-product" href="{{ url_for('products.detail', slug=lead.slug) }}">
-              {% set hero_img = lead.main_image %}
-              {% if hero_img and hero_img.startswith('http') %}
-                <img src="{{ hero_img }}" alt="{{ lead.name }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/default_product.jpg') }}'">
-              {% elif hero_img and hero_img != 'default_product.jpg' %}
-                <img src="{{ url_for('static', filename='images/uploads/' + hero_img) }}" alt="{{ lead.name }}" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/default_product.jpg') }}'">
-              {% else %}
-                <div class="at-display-symbol" aria-hidden="true"><i class="bi bi-speaker"></i></div>
-              {% endif %}
-            </a>
-            <div class="at-display-bottom"><div><small>FEATURED PRODUCT</small><strong>{{ lead.name }}</strong><span>{{ lead.formatted_price }}</span></div><a href="{{ url_for('products.detail', slug=lead.slug) }}" aria-label="View {{ lead.name }}"><i class="bi bi-arrow-up-right"></i></a></div>
-          {% else %}
-            <div class="at-lead-empty"><i class="bi bi-grid-1x2"></i><strong>Explore something new.</strong><span>Browse our collection of electronics and essentials.</span></div>
-            <div class="at-display-bottom"><div><small>DISCOVER</small><strong>Aquila Tech Collection</strong><span>Find your next upgrade.</span></div><a href="{{ url_for('products.catalogue') }}" aria-label="Browse catalogue"><i class="bi bi-arrow-up-right"></i></a></div>
-          {% endif %}
-        </div>
+  {% set fallback = url_for('static', filename='images/default_product.jpg') %}
+  <div class="container">
+    <form class="showroom-search" action="{{ url_for('products.catalogue') }}" method="get" role="search">
+      <label class="visually-hidden" for="showroomSearch">Search products</label>
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input id="showroomSearch" name="q" type="search" placeholder="Search TVs, fans, appliances and more">
+      <button type="submit" aria-label="Search"><i class="bi bi-arrow-right"></i></button>
+    </form>
+    <section class="showroom-hero" aria-labelledby="showroom-title">
+      <div class="showroom-copy">
+        <h1 id="showroom-title">Upgrade your<br class="d-none d-md-block"> everyday.</h1>
+        <p>Discover electronics, home appliances, lighting and power solutions for your home and business.</p>
+        <a class="showroom-primary" href="{{ url_for('products.catalogue') }}">Explore products <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
       </div>
-      <div class="at-benefits">
-        <div><i class="bi bi-truck"></i><span><strong>Flexible delivery</strong><small>Delivery details confirmed per order</small></span></div>
-        <div><i class="bi bi-headset"></i><span><strong>Personal assistance</strong><small>Questions? Talk to us directly</small></span></div>
-        <div><i class="bi bi-shield-check"></i><span><strong>Buy with clarity</strong><small>Confirm specs and availability first</small></span></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="at-category-discovery" id="at-categories">
-    <div class="container">
-      <div class="at-category-discovery-bar">
-        <div class="at-category-discovery-copy">
-          <span class="at-category-discovery-icon" aria-hidden="true"><i class="bi bi-grid-3x3-gap"></i></span>
-          <div>
-            <span class="at-small-label">FIND WHAT YOU NEED</span>
-            <h2>Explore product categories</h2>
-            <p>Find the right product for your space.</p>
-          </div>
-        </div>
-        {% if categories %}
-        <button class="at-category-toggle" type="button" data-bs-toggle="collapse"
-                data-bs-target="#atCategoryList" aria-expanded="false" aria-controls="atCategoryList">
-          <span class="at-category-show">Browse categories</span>
-          <span class="at-category-hide">Hide categories</span>
-          <i class="bi bi-chevron-down" aria-hidden="true"></i>
-        </button>
+      {% if lead %}
+        {% set hero_img = lead.main_image %}
+        {% if hero_img and hero_img.startswith('http') %}
+          {% set primary = hero_img %}
+        {% elif hero_img and hero_img != 'default_product.jpg' %}
+          {% set primary = url_for('static', filename='images/uploads/' + hero_img) %}
         {% else %}
-        <a href="{{ url_for('products.catalogue') }}" class="at-category-toggle">View catalogue <i class="bi bi-arrow-up-right"></i></a>
+          {% set primary = fallback %}
         {% endif %}
-      </div>
-      {% if categories %}
-      <div class="collapse" id="atCategoryList">
-        <div class="at-category-discovery-expanded">
-          <div class="at-category-grid">
-            {% for cat in categories %}
-            <a class="at-category-tile" href="{{ url_for('products.catalogue', category=cat.slug) }}">
-              <span class="at-category-emoji" aria-hidden="true">{{ cat.icon }}</span>
-              <span class="at-category-name">{{ cat.name }}</span>
-              <span class="at-category-count">{{ cat.product_count }} item{% if cat.product_count != 1 %}s{% endif %}</span>
-              <span class="at-category-arrow"><i class="bi bi-arrow-up-right"></i></span>
-            </a>
-            {% endfor %}
-          </div>
-          <a href="{{ url_for('products.catalogue') }}" class="at-text-link at-category-all">View all products <i class="bi bi-arrow-up-right"></i></a>
-        </div>
-      </div>
+        <a class="showroom-feature" href="{{ url_for('products.detail', slug=lead.slug) }}">
+          <div class="showroom-feature-photo"><img src="{{ primary }}" alt="{{ lead.name }}" fetchpriority="high" onerror="this.onerror=null;this.src='{{ fallback }}'"></div>
+          <div class="showroom-feature-caption"><div><small>Featured product</small><strong>{{ lead.name }}</strong><span>{{ lead.formatted_price }}</span></div><i class="bi bi-arrow-up-right" aria-hidden="true"></i></div>
+        </a>
       {% endif %}
-    </div>
-  </section>
-
-  {% if featured_products %}
-  <section class="at-section at-products-section">
-    <div class="container">
-      <div class="at-section-heading"><div><span class="at-small-label">SPOTLIGHT</span><h2>Featured products</h2></div><a href="{{ url_for('products.catalogue') }}" class="at-text-link">See everything <i class="bi bi-arrow-up-right"></i></a></div>
-      <div class="row row-cols-2 row-cols-lg-4 g-3 g-lg-4">{% for product in featured_products %}{% include "partials/product_card.html" %}{% endfor %}</div>
-    </div>
-  </section>
-  {% endif %}
-
-  <section class="at-promo-section">
-    <div class="container">
-      <div class="at-promo">
-        <div class="at-promo-graphic"><span class="at-promo-orbit at-promo-orbit-1"></span><span class="at-promo-orbit at-promo-orbit-2"></span><i class="bi bi-lightbulb"></i><i class="bi bi-lightning-charge at-promo-bolt"></i></div>
-        <div class="at-promo-content"><span class="at-small-label">POWER UP YOUR SPACE</span><h2>From bright ideas<br>to better living.</h2><p>Find decorative lighting, cooling solutions, backup power, TVs and more. Ask us about the best fit for your space.</p><a href="{{ url_for('products.catalogue') }}" class="at-primary at-primary-light">Browse the collection <i class="bi bi-arrow-up-right"></i></a></div>
+    </section>
+    {% if categories %}
+    <section class="showroom-section" id="at-categories" aria-labelledby="category-title">
+      <div class="showroom-heading"><h2 id="category-title">Shop by category</h2><a href="{{ url_for('products.catalogue') }}">All products <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+      <div class="showroom-categories">
+        {% for cat in categories %}
+        <a class="showroom-category" href="{{ url_for('products.catalogue', category=cat.slug) }}">
+          <span class="showroom-category-icon" aria-hidden="true">{{ cat.icon or '▦' }}</span>
+          <span>{{ cat.name }}</span>
+        </a>
+        {% endfor %}
       </div>
-    </div>
-  </section>
-
-  {% if latest_products %}
-  <section class="at-section at-products-section">
-    <div class="container">
-      <div class="at-section-heading"><div><span class="at-small-label">FRESH ON THE SHELF</span><h2>New arrivals</h2></div><a href="{{ url_for('products.catalogue') }}" class="at-text-link">Browse all <i class="bi bi-arrow-up-right"></i></a></div>
-      <div class="row row-cols-2 row-cols-lg-4 g-3 g-lg-4">{% for product in latest_products %}{% include "partials/product_card.html" %}{% endfor %}</div>
-    </div>
-  </section>
-  {% endif %}
-  <section class="at-help-section"><div class="container"><div class="at-help"><div class="at-help-icon"><i class="bi bi-chat-square-dots"></i></div><div><span class="at-small-label">WE'RE HERE TO HELP</span><h2>Need a recommendation?</h2><p>Tell us what you're looking for. We'll help you explore available options.</p></div><a class="at-primary" target="_blank" rel="noopener noreferrer" href="https://wa.me/{{ whatsapp_number }}?text=Hello%20Aquila%20Tech%2C%20I%20need%20help%20choosing%20a%20product."><i class="bi bi-whatsapp"></i> Chat on WhatsApp</a></div></div></section>
+    </section>
+    {% endif %}
+    {% if featured_products %}
+    <section class="showroom-section" aria-labelledby="featured-title">
+      <div class="showroom-heading"><h2 id="featured-title">Featured products</h2><a href="{{ url_for('products.catalogue') }}">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+      <div class="row row-cols-2 row-cols-lg-4 g-3 g-lg-4">{% for product in featured_products %}{% include "partials/product_card.html" %}{% endfor %}</div>
+    </section>
+    {% endif %}
+    {% set featured_ids = featured_products|map(attribute='id')|list %}
+    {% set new_products = latest_products|rejectattr('id', 'in', featured_ids)|list %}
+    {% if new_products %}
+    <section class="showroom-section" aria-labelledby="new-title">
+      <div class="showroom-heading"><h2 id="new-title">New arrivals</h2><a href="{{ url_for('products.catalogue') }}">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+      <div class="row row-cols-2 row-cols-lg-4 g-3 g-lg-4">{% for product in new_products %}{% include "partials/product_card.html" %}{% endfor %}</div>
+    </section>
+    {% endif %}
+    {% if not featured_products and not latest_products %}
+    <section class="showroom-section"><h2>Explore our collection</h2><p>Products will appear here as they are added.</p><a href="{{ url_for('products.catalogue') }}">Browse catalogue</a></section>
+    {% endif %}
+    <section class="showroom-service" aria-label="Shopping assistance">
+      <div><i class="bi bi-truck" aria-hidden="true"></i><span><strong>Delivery assistance</strong><small>Confirm delivery for your order.</small></span></div>
+      <div><i class="bi bi-chat-dots" aria-hidden="true"></i><span><strong>Personal support</strong><small>Ask about products and availability.</small></span></div>
+      <a href="https://wa.me/{{ whatsapp_number }}?text=Hello%20Aquila%20Tech%2C%20I%20need%20help%20choosing%20a%20product." target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Chat with us</a>
+    </section>
+  </div>
 </div>
 {% endblock %}

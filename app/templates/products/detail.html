@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{{ product.name }}{% endblock %}
 {% block meta_description %}{{ product.description|default(product.name, true)|striptags|truncate(155) }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/showroom.css') }}">{% endblock %}
 {% block content %}
-<div class="at-detail">
+<div class="at-detail showroom-detail">
   <div class="container">
     <nav class="at-detail-crumb" aria-label="Breadcrumb">
       <a href="{{ url_for('main.index') }}">Home</a><i class="bi bi-chevron-right" aria-hidden="true"></i>
@@ -49,15 +50,19 @@
         </div>
         <div class="at-detail-stock {% if not product.in_stock %}at-detail-stock--unavailable{% endif %}"><span></span>{{ 'In stock' if product.in_stock else 'Out of stock' }}</div>
 
-        {% if product.description %}
-        <div class="at-detail-description">{{ product.description }}</div>
-        {% endif %}
         <div class="at-detail-actions">
           <a class="at-order" href="{{ wa_link }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp"></i> {{ 'Order on WhatsApp' if product.in_stock else 'Ask about availability' }} <i class="bi bi-arrow-up-right"></i></a>
           <a class="at-inquire" href="{{ url_for('main.contact') }}">Ask a question <i class="bi bi-chevron-right"></i></a>
         </div>
         <p class="at-detail-note"><i class="bi bi-truck"></i> Confirm delivery and warranty details with us before ordering.</p>
 
+      </section>
+    </div>
+    {% if product.description or product.specifications %}
+    <div class="showroom-information">
+      {% if product.description %}
+      <section class="showroom-overview" aria-labelledby="overview-title"><h2 id="overview-title">Product overview</h2><div class="at-detail-description">{{ product.description }}</div></section>
+      {% endif %}
         {% if product.specifications %}
         <section class="at-specification" aria-labelledby="atSpecTitle">
           <h2 id="atSpecTitle">Specifications</h2>
@@ -75,7 +80,12 @@
           </dl>
         </section>
         {% endif %}
-      </section>
+
+    </div>
+    {% endif %}
+    <div class="showroom-mobile-order">
+      <div><small>{{ 'In stock' if product.in_stock else 'Out of stock' }}</small><strong>{{ product.formatted_price }}</strong></div>
+      <a href="{{ wa_link }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> {{ 'Order now' if product.in_stock else 'Ask availability' }}</a>
     </div>
     {% if related %}
     <section class="at-detail-related" aria-labelledby="atRelated">
@@ -94,6 +104,8 @@
   const main = document.getElementById('atMainPhoto');
   const full = document.getElementById('atFullPhoto');
   const thumbs = document.querySelectorAll('.at-thumb');
+  if (!main || !full) return;
+  main.addEventListener('load', function(){ full.href = main.currentSrc || main.src; });
   thumbs.forEach(function(button){
     button.addEventListener('click', function(){
       const photo = button.dataset.photo;
