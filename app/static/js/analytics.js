@@ -65,7 +65,15 @@
   const banner = document.getElementById("aq-analytics-banner");
   const settings = document.getElementById("aq-analytics-settings");
   function choice(value) {
-    try { localStorage.setItem(key,value); banner.hidden = true; value === "yes" ? start() : stop(); } catch (_) { banner.hidden = true; }
+    try {
+      const previous = localStorage.getItem(key);
+      localStorage.setItem(key,value);
+      banner.hidden = true;
+      value === "yes" ? start() : stop();
+      if (previous !== value) fetch(el.dataset.choiceEndpoint, {method:"POST", credentials:"same-origin", keepalive:true,
+        headers:{"Content-Type":"application/json","X-CSRFToken":el.dataset.csrf},
+        body:JSON.stringify({choice:value})}).catch(() => {});
+    } catch (_) { banner.hidden = true; }
   }
   try {
     const preference = localStorage.getItem(key);
