@@ -1,13 +1,11 @@
 """Download a local, attributed GeoIP database before Railway workers start."""
 import os
-import logging
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from urllib.request import urlopen
 import gzip
 import tempfile
 import time
-import shutil
 
 def on_starting(server):
     if not os.environ.get("RAILWAY_SERVICE_ID") or os.environ.get("ANALYTICS_GEOIP_DB"):
