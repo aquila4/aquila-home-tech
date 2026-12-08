@@ -1,8 +1,8 @@
-<div id="aq-analytics" data-endpoint="{{ url_for('analytics.collect') }}" data-csrf="{{ csrf_token() }}">
+<div id="aq-analytics" data-endpoint="{{ url_for('analytics.collect') }}" data-csrf="{{ csrf_token() }}" data-choice-endpoint="{{ url_for('analytics.count_choice') }}">
   <section id="aq-analytics-banner" hidden aria-label="Analytics privacy choices"
     style="position:fixed;bottom:1rem;left:1rem;right:1rem;max-width:480px;z-index:1100;background:#fff;color:#172334;border:1px solid #c9d1dc;border-radius:14px;padding:1rem;box-shadow:0 6px 25px #0003">
     <strong>Help us improve Aquila Tech</strong>
-    <p class="small my-2">With your permission we measure page visits, product clicks, scrolling, approximate location, device and time spent. We do not record your form entries or store your IP address in analytics. Your choice can be changed at any time.</p>
+    <p class="small my-2">We count anonymous daily page requests and privacy-choice totals regardless of your selection. With your permission we also measure page visits, product clicks, scrolling, approximate location, device and time spent. We do not record your form entries or store your IP address in analytics. Your choice can be changed at any time.</p>
     <p class="small">We aim to delete events after 90 days. <a href="{{ url_for('analytics.privacy') }}">Read our analytics privacy notice.</a></p>
     <div class="d-flex gap-2 flex-wrap">
       <button type="button" id="aq-analytics-accept" class="btn btn-primary btn-sm">Allow analytics</button>

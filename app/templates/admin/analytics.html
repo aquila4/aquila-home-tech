@@ -3,9 +3,14 @@
 {% block page_heading %}Aquila Analytics{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <div><h4 class="mb-1">Store activity</h4><p class="small text-muted mb-0">Opt-in visitors only · Lagos time · refreshes every 30 seconds</p></div>
+  <div><h4 class="mb-1">Store activity</h4><p class="small text-muted mb-0">Aggregate traffic and opt-in activity · Lagos time · refreshes every 30 seconds</p></div>
   <div class="btn-group">{% for n,label in [(1,'Today'),(7,'7 days'),(30,'30 days')] %}<a class="btn btn-sm {{ 'btn-primary' if days == n else 'btn-outline-primary' }}" href="{{ url_for('analytics.dashboard', days=n) }}">{{ label }}</a>{% endfor %}</div>
 </div>
+<h5 class="mb-2">All store traffic</h5>
+<p class="small text-muted">Public page requests regardless of consent. Includes repeat requests and possible bots; not unique people. Choice totals count reported selections or changes, not unique visitors.</p>
+<div class="row g-3 mb-4">{% for label,n in aggregate_stats.items() %}<div class="col-6 col-lg-3"><div class="admin-stat-card border-primary"><p class="admin-stat-card__label">{{ label }}</p><h3 class="admin-stat-card__value">{{ n }}</h3></div></div>{% endfor %}</div>
+<div class="row g-3 mb-4">{% for heading,rows in [('All traffic: product requests',aggregate_products),('All traffic: daily requests',aggregate_daily)] %}<div class="col-lg-6"><div class="admin-card p-3"><h6>{{ heading }}</h6>{% for label,n in rows %}<div class="d-flex justify-content-between gap-2 border-bottom py-2 small"><span class="text-break">{{ label }}</span><strong>{{ n }}</strong></div>{% else %}<p class="text-muted small">No aggregate data yet.</p>{% endfor %}</div></div>{% endfor %}</div>
+<h5 class="mb-2">Detailed analytics — consenting visitors only</h5>
 {% if not geo_configured %}<div class="alert alert-warning small">Location lookup is not configured. Visitor locations will display Unknown until the local GeoIP database is available.</div>{% endif %}
 <div class="row g-3 mb-4">{% for label,n in stats.items() %}<div class="col-6 col-lg-3"><div class="admin-stat-card border-primary"><p class="admin-stat-card__label">{{ label }}</p><h3 class="admin-stat-card__value">{{ n }}</h3></div></div>{% endfor %}</div>
 <div class="admin-card mb-4 p-3"><h6>Daily unique visitors</h6>

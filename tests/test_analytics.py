@@ -2,7 +2,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from app import create_app, db
-from app.analytics import AnalyticsEvent
+from app.analytics import AnalyticsEvent, AggregateTraffic
 from app.models import AdminUser
 
 class AnalyticsTests(unittest.TestCase):
@@ -61,6 +61,28 @@ class AnalyticsTests(unittest.TestCase):
         with self.app.app_context():
             event = AnalyticsEvent.query.one()
             self.assertEqual((event.country, event.region, event.city), ("Nigeria", "Kwara", "Ilorin"))
+
+    def test_aggregate_without_consent(self):
+        self.assertEqual(self.client.get("/").status_code, 200)
+        self.assertEqual(self.client.get("/?q=private@example.com").status_code, 200)
+        self.assertEqual(self.client.post("/analytics/choice", json={"choice":"no"}).status_code, 204)
+        self.assertEqual(self.client.get("/about").status_code, 200)
+        with self.app.app_context():
+            self.assertEqual(AnalyticsEvent.query.count(), 0)
+            self.assertEqual(AggregateTraffic.query.filter_by(metric="page_request", page="/").one().total, 2)
+            self.assertEqual(AggregateTraffic.query.filter_by(metric="decline", page="").one().total, 1)
+            self.assertEqual(AggregateTraffic.query.filter_by(metric="page_request", page="/about").one().total, 1)
+
+    def test_aggregate_rejects_extra_choice_fields(self):
+        self.assertEqual(self.client.post("/analytics/choice", json={"choice":"no","visitor":"x"}).status_code, 400)
+        with self.app.app_context():
+            self.assertEqual(AggregateTraffic.query.count(), 0)
+
+    def test_aggregate_excludes_missing_and_admin_pages(self):
+        self.client.get("/products/not-a-real-product")
+        self.client.get("/admin/analytics")
+        with self.app.app_context():
+            self.assertEqual(AggregateTraffic.query.count(), 0)
 
     def test_ignore_admin_events(self):
         with self.app.app_context():

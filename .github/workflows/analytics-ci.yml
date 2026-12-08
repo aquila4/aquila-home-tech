@@ -1,7 +1,7 @@
 name: Analytics validation
 on:
   push:
-    branches: [feature/aquila-analytics]
+    branches: [feature/aquila-analytics, feature/aggregate-traffic]
   pull_request:
     branches: [main]
 permissions:
