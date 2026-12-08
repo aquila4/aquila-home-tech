@@ -1,0 +1,23 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Aquila Analytics{% endblock %}
+{% block page_heading %}Aquila Analytics{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h4 class="mb-1">Store activity</h4><p class="small text-muted mb-0">Opt-in visitors only · Lagos time · refreshes every 30 seconds</p></div>
+  <div class="btn-group">{% for n,label in [(1,'Today'),(7,'7 days'),(30,'30 days')] %}<a class="btn btn-sm {{ 'btn-primary' if days == n else 'btn-outline-primary' }}" href="{{ url_for('analytics.dashboard', days=n) }}">{{ label }}</a>{% endfor %}</div>
+</div>
+{% if not geo_configured %}<div class="alert alert-warning small">Location lookup is not configured. Visitor locations will display Unknown until the local GeoIP database is available.</div>{% endif %}
+<div class="row g-3 mb-4">{% for label,n in stats.items() %}<div class="col-6 col-lg-3"><div class="admin-stat-card border-primary"><p class="admin-stat-card__label">{{ label }}</p><h3 class="admin-stat-card__value">{{ n }}</h3></div></div>{% endfor %}</div>
+<div class="admin-card mb-4 p-3"><h6>Daily unique visitors</h6>
+{% for day,n in daily %}<div class="d-flex gap-2 align-items-center mb-2 small"><span style="width:65px">{{ day }}</span><div class="progress flex-grow-1" role="img" aria-label="{{ n }} visitors"><div class="progress-bar" style="width:{{ n/max_daily*100 }}%"></div></div><span>{{ n }}</span></div>{% endfor %}
+</div>
+<div class="row g-3 mb-4">
+  {% for heading,rows in [('Top product pages',products),('Traffic sources',traffic),('Devices',devices),('Scroll depth milestones (%)',scrolls)] %}
+  <div class="col-lg-4"><div class="admin-card p-3 h-100"><h6>{{ heading }}</h6>
+  {% for label,n in rows %}<div class="d-flex justify-content-between gap-2 border-bottom py-2 small"><span class="text-break">{{ label }}</span><strong>{{ n }}</strong></div>{% else %}<p class="text-muted small">No data yet.</p>{% endfor %}</div></div>
+  {% endfor %}
+</div>
+<div class="admin-card p-3 mb-4"><h6>Approximate visitor locations</h6><p class="small text-muted"><a href="https://db-ip.com">IP Geolocation by DB-IP</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · estimates only.</p><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Country</th><th>Region</th><th>City</th><th>Visitors</th></tr></thead><tbody>{% for country,region,city,n in locations %}<tr><td>{{ country }}</td><td>{{ region }}</td><td>{{ city }}</td><td>{{ n }}</td></tr>{% else %}<tr><td colspan="4">No data yet.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="admin-card p-3"><h6>Recent visitor activity</h6><p class="small text-muted">Pseudonymous session labels; no personal identity or exact location.</p><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Time (UTC)</th><th>Session</th><th>Event</th><th>Page / target</th><th>City</th><th>Device</th></tr></thead><tbody>{% for e in recent %}<tr><td>{{ e.created_at.strftime('%d %b %H:%M:%S') }}</td><td>{{ e.session_id[:8] }}</td><td>{{ e.kind|replace('_',' ') }}</td><td class="text-break">{{ e.path }}{% if e.target %} → {{ e.target }}{% endif %}</td><td>{{ e.city }}</td><td>{{ e.device }}</td></tr>{% else %}<tr><td colspan="6">Waiting for opted-in visitors.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
+{% block extra_js %}<script>setTimeout(() => { if (!document.hidden) location.reload(); }, 30000);</script>{% endblock %}

@@ -47,6 +47,8 @@ def create_app(env: str = None) -> Flask:
     app.register_blueprint(main_bp)
     app.register_blueprint(products_bp, url_prefix="/products")
     app.register_blueprint(admin_bp, url_prefix="/admin")
+    from app.analytics import analytics_bp
+    app.register_blueprint(analytics_bp)
 
     # ── Context processors ────────────────────────────────────────────────────
     @app.context_processor

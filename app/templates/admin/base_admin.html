@@ -30,6 +30,9 @@
            class="admin-nav__link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
           <i class="bi bi-speedometer2"></i> Dashboard
         </a>
+        <a href="{{ url_for('analytics.dashboard') }}" class="admin-nav__link {% if request.endpoint == 'analytics.dashboard' %}active{% endif %}">
+          <i class="bi bi-bar-chart-line"></i> Analytics
+        </a>
         <a href="{{ url_for('admin.products') }}"
            class="admin-nav__link {% if 'product' in (request.endpoint or '') %}active{% endif %}">
           <i class="bi bi-box-seam"></i> Products

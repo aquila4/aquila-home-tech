@@ -13,3 +13,4 @@ psycopg2-binary>=2.9.9
 psycopg[binary]>=3.2,<4
 gunicorn==22.0.0
 cloudinary==1.40.0
+geoip2>=4.8,<6

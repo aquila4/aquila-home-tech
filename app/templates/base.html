@@ -73,6 +73,7 @@
   <!-- Custom JS -->
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 
+  {% if not current_user.is_authenticated and request.endpoint != 'analytics.privacy' %}{% include 'partials/analytics_consent.html' %}{% endif %}
   {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,14 @@
+# Aquila Analytics
+
+A first-party, opt-in analytics module for the existing Flask storefront. Open **Analytics** in the authenticated admin sidebar, or visit /admin/analytics after login. No historical traffic can be reconstructed.
+
+## Before production
+1. Install requirements and run `python -m unittest discover -s tests -v` in a non-production environment. Test on a staging deployment; check mobile consent, refusal, withdrawal, product and WhatsApp click events, authenticated dashboard, and store forms.
+2. Confirm a strong production SECRET_KEY and admin password, HTTPS, database backup and access controls. The existing app creates missing tables on startup with db.create_all(); this adds analytics_events without altering products. Review existing migrations before generating a new migration.
+3. Railway Gunicorn startup attempts to download DB-IP City Lite locally, with a time and size limit and previous-month fallback. Attribution appears on location results and the privacy notice. No visitor IPs are sent to DB-IP. Failure leaves locations Unknown. The database refreshes on deployment; monitor for stale data. Only trust Railway public ingress headers; private peers must be trusted. Set ANALYTICS_TRUST_RAILWAY_PROXY=0 to disable proxy lookup. An operator can instead configure ANALYTICS_GEOIP_DB to an existing compatible database.
+4. Cleanup runs on requests at most once per day per process. During inactivity deletion can be delayed; for a strict daily schedule use `flask --app run:app analytics purge` in a separately configured job.
+5. The analytics privacy notice is available at /privacy. The owner should review it, the business contact details and applicable data protection obligations before production.
+6. Session replay and mouse trajectories are not implemented in this release. If desired, create a Microsoft Clarity project, configure strict masking, consent mode and advertising storage denied, exclude contact/admin pages and sensitive query strings, then integrate only after explicit replay consent. Do not place a Clarity tag on all pages indiscriminately.
+
+## What is measured
+Page views, product link clicks, internal navigation, WhatsApp/phone/email link clicks, scroll milestones and visible active-time heartbeat estimates; source categories from known referrers/UTM source, approximate device type, local GeoIP if configured. No form fields, search query strings, exact GPS, names, emails or full referrer URLs are collected. Link clicks do not prove actual enquiries or sales. First-party pseudonymous visitor IDs are browser-specific and sessions are tab-specific; active sessions are those with events in the last 90 seconds. Ad blockers, denied consent and cleared storage affect counts. The endpoint uses Flask-WTF CSRF and a best-effort per-session request cap, not a comprehensive bot prevention system. Add infrastructure request limits before high-volume use. Admin metrics refresh when the page is visible. 

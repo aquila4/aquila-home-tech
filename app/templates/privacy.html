@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Analytics privacy{% endblock %}
+{% block content %}
+<section class="container py-5" style="max-width:780px">
+<h1>Website analytics privacy</h1><p>Aquila Tech uses optional website analytics to understand which products visitors find useful and improve the online store.</p>
+<h2 class="h5 mt-4">Your choice</h2><p>Analytics is disabled until you select Allow analytics. Use Analytics privacy settings on any tracked store page to decline or withdraw permission. Declining does not prevent you from browsing or contacting us. Withdrawal stops future tracking and removes the browser's analytics identifiers; it does not automatically erase previously collected events.</p>
+<h2 class="h5 mt-4">What is collected</h2><p>We measure page paths, product and contact-link clicks, scroll milestones, estimated active time, device category, broad referral source and random browser/session identifiers. Approximate country, region and city may be derived locally from an IP address; the analytics database does not retain the raw IP. Hosting infrastructure may separately process IP addresses and request logs for security and operation. We do not collect form contents, search terms, exact GPS coordinates or mouse recordings with this analytics module.</p>
+<h2 class="h5 mt-4">Storage and access</h2><p>Analytics is stored in our application database hosted through Railway and restricted to authorized store administrators. The application deletes events older than 90 days during periodic cleanup on store requests; during inactivity cleanup may be delayed until the next request. We use browser storage for your consent choice and pseudonymous identifiers. We do not send visitor IP addresses to DB-IP for lookups; its database is downloaded to the server.</p>
+<h2 class="h5 mt-4">Your rights and contact</h2><p>Contact us at <a href="mailto:{{ business_email }}">{{ business_email }}</a> about access, correction, deletion, restriction, objection, withdrawal or other applicable privacy rights. We may need information to identify relevant pseudonymous records. You may also contact the Nigeria Data Protection Commission about a privacy concern.</p>
+<p class="small text-muted"><a href="https://db-ip.com">IP Geolocation by DB-IP</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Locations are estimates and can be wrong.</p>
+</section>
+{% endblock %}
