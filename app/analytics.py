@@ -35,6 +35,70 @@ class AnalyticsEvent(db.Model):
     created_at = db.Column(db.DateTime, nullable=False, index=True, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
     __table_args__ = (db.Index("ix_analytics_session_time", "session_id", "created_at"),)
 
+class AggregateTraffic(db.Model):
+    """Daily totals only: no visitor ID, IP, device, referrer or event timestamp."""
+    __tablename__ = "aggregate_traffic"
+    day = db.Column(db.Date, primary_key=True)
+    metric = db.Column(db.String(24), primary_key=True)
+    page = db.Column(db.String(240), primary_key=True, default="")
+    total = db.Column(db.BigInteger, nullable=False, default=0)
+
+def aggregate_day():
+    return (datetime.now(timezone.utc) + timedelta(hours=1)).date()
+
+def increment_aggregate(metric, page=""):
+    # Atomic upsert avoids lost increments on concurrent requests.
+    table = AggregateTraffic.__table__
+    dialect = db.session.get_bind().dialect.name
+    if dialect == "postgresql":
+        from sqlalchemy.dialects.postgresql import insert
+    elif dialect == "sqlite":
+        from sqlalchemy.dialects.sqlite import insert
+    else:
+        return False
+    try:
+        statement = insert(table).values(day=aggregate_day(), metric=metric, page=page, total=1)
+        statement = statement.on_conflict_do_update(
+            index_elements=["day", "metric", "page"], set_={"total": table.c.total + 1})
+        db.session.execute(statement)
+        db.session.commit()
+        return True
+    except Exception:
+        db.session.rollback()
+        current_app.logger.warning("Aggregate traffic count unavailable")
+        return False
+
+@analytics_bp.after_app_request
+def count_public_page(response):
+    # Count successful public HTML GETs, not admin, API, asset or failed requests.
+    # Do not inspect the visitor's consent or associate this count with any ID.
+    endpoints = {"main.index", "main.about", "main.contact", "products.catalogue",
+                 "products.detail", "products.by_category"}
+    if (request.method == "GET" and response.status_code == 200
+            and response.mimetype == "text/html" and request.endpoint in endpoints
+            and valid_path(request.path)):
+        try:
+            if not current_user.is_authenticated:
+                page = request.path.rstrip("/") or "/"
+                increment_aggregate("page_request", page)
+        except Exception:
+            db.session.rollback()
+            current_app.logger.warning("Aggregate request counting unavailable")
+    return response
+
+@analytics_bp.post("/analytics/choice")
+def count_choice():
+    # CSRF protection is supplied by the existing Flask-WTF configuration.
+    # No identifiers or page information are accepted or retained.
+    if current_user.is_authenticated or request.headers.get("Sec-Fetch-Site") not in (None, "same-origin"):
+        return "", 204
+    if request.content_length is None or request.content_length > 256:
+        return "", 413
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or set(data) != {"choice"} or data["choice"] not in ("yes", "no"):
+        return "", 400
+    return "", 204 if increment_aggregate("allow" if data["choice"] == "yes" else "decline") else 503
+
 @lru_cache(maxsize=1)
 def geo_reader(path):
     import geoip2.database
@@ -148,7 +212,18 @@ def dashboard():
     for offset in range(days):
         day = start+timedelta(days=offset)
         daily.append(((day+timedelta(hours=1)).strftime("%d %b"), unique(q.filter(E.created_at >= day, E.created_at < day+timedelta(days=1)))))
-    response = make_response(render_template("admin/analytics.html", stats=stats, days=days, locations=locations,
+    A = AggregateTraffic
+    aq = A.query.filter(A.day >= (start+timedelta(hours=1)).date())
+    def aggregate_total(metric):
+        return aq.filter(A.metric == metric).with_entities(func.sum(A.total)).scalar() or 0
+    all_requests = aggregate_total("page_request")
+    allows, declines = aggregate_total("allow"), aggregate_total("decline")
+    aggregate_stats = {"All public page requests": all_requests, "Allow selections": allows,
+        "Decline selections": declines, "Allow share of reported choices": f"{100*allows/(allows+declines):.1f}%" if allows+declines else "—"}
+    aggregate_products = aq.filter(A.metric == "page_request", A.page.like("/products/%"),
+        ~A.page.like("/products/category/%")).with_entities(A.page, func.sum(A.total)).group_by(A.page).order_by(func.sum(A.total).desc()).limit(12).all()
+    aggregate_daily = aq.filter(A.metric == "page_request").with_entities(A.day, func.sum(A.total)).group_by(A.day).order_by(A.day).all()
+    response = make_response(render_template("admin/analytics.html", stats=stats, aggregate_stats=aggregate_stats, aggregate_products=aggregate_products, aggregate_daily=aggregate_daily, days=days, locations=locations,
         products=products, traffic=traffic, devices=devices, scrolls=scrolls, recent=recent, daily=daily,
         max_daily=max([n for _, n in daily] or [1]) or 1, geo_configured=os.path.isfile(os.getenv("ANALYTICS_GEOIP_DB", ""))))
     response.headers["Cache-Control"] = "no-store"
@@ -169,6 +244,7 @@ def cleanup_expired():
         if _last_cleanup and now - _last_cleanup < timedelta(days=1):
             return
         AnalyticsEvent.query.filter(AnalyticsEvent.created_at < now-timedelta(days=90)).delete(synchronize_session=False)
+        AggregateTraffic.query.filter(AggregateTraffic.day < (now+timedelta(hours=1)).date()-timedelta(days=90)).delete(synchronize_session=False)
         db.session.commit()
         _last_cleanup = now
     except Exception:
@@ -186,5 +262,6 @@ def purge():
     """Delete analytics events older than 90 days."""
     cutoff = datetime.now(timezone.utc).replace(tzinfo=None)-timedelta(days=90)
     count = AnalyticsEvent.query.filter(AnalyticsEvent.created_at < cutoff).delete(synchronize_session=False)
+    buckets = AggregateTraffic.query.filter(AggregateTraffic.day < aggregate_day()-timedelta(days=90)).delete(synchronize_session=False)
     db.session.commit()
-    click.echo(f"Removed {count} expired analytics events.")
+    click.echo(f"Removed {count} expired analytics events and {buckets} aggregate buckets.")
