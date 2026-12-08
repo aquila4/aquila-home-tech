@@ -129,7 +129,8 @@ def dashboard():
         "Active sessions (90 sec)": unique(E.query.filter(E.created_at >= now-timedelta(seconds=90)), E.session_id),
         "Visitors": unique(q), "Sessions": unique(q, E.session_id), "Page views": counts("page_view"),
         "Product clicks": counts("product_click"), "WhatsApp clicks": counts("whatsapp_click"),
-        "Phone clicks": counts("phone_click"), "Returning visitors": q.filter(E.visitor.in_(
+        "Email clicks": counts("email_click"), "Phone clicks": counts("phone_click"),
+        "Estimated active minutes": round((q.with_entities(func.sum(E.seconds)).scalar() or 0)/60, 1), "Returning visitors": q.filter(E.visitor.in_(
             db.session.query(E.visitor).filter(E.created_at >= now-timedelta(days=90)).group_by(E.visitor).having(func.count(func.distinct(E.session_id)) > 1)
         )).with_entities(func.count(func.distinct(E.visitor))).scalar() or 0,
     }
@@ -141,13 +142,14 @@ def dashboard():
     products = ranking(E.path, q.filter(E.kind == "page_view", E.path.like("/products/%"), E.path != "/products/", ~E.path.like("/products/category/%")))
     traffic = ranking(E.source, q.filter(E.kind == "page_view"), True)
     devices = ranking(E.device, distinct=True)
+    scrolls = ranking(E.target, q.filter(E.kind == "scroll"))
     recent = q.filter(E.kind != "heartbeat").order_by(E.created_at.desc()).limit(80).all()
     daily = []
     for offset in range(days):
         day = start+timedelta(days=offset)
         daily.append(((day+timedelta(hours=1)).strftime("%d %b"), unique(q.filter(E.created_at >= day, E.created_at < day+timedelta(days=1)))))
     response = make_response(render_template("admin/analytics.html", stats=stats, days=days, locations=locations,
-        products=products, traffic=traffic, devices=devices, recent=recent, daily=daily,
+        products=products, traffic=traffic, devices=devices, scrolls=scrolls, recent=recent, daily=daily,
         max_daily=max([n for _, n in daily] or [1]) or 1, geo_configured=bool(os.getenv("ANALYTICS_GEOIP_DB"))))
     response.headers["Cache-Control"] = "no-store"
     return response
