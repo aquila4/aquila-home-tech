@@ -4,7 +4,7 @@ import re
 import ipaddress
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
-from urllib.parse import urlsplit
+from threading import Lock
 import click
 from flask import Blueprint, request, render_template, jsonify, make_response, current_app
 from flask_login import login_required, current_user
@@ -46,7 +46,7 @@ def location():
     if not path:
         return ("Unknown",) * 3
     ip = request.remote_addr
-    if os.getenv("ANALYTICS_TRUST_RAILWAY_PROXY") == "1":
+    if os.getenv("ANALYTICS_TRUST_RAILWAY_PROXY") == "1" and request.headers.get("X-Railway-Request-Id"):
         ip = request.headers.get("X-Real-IP", ip)
     try:
         address = ipaddress.ip_address(ip)
@@ -150,9 +150,36 @@ def dashboard():
         daily.append(((day+timedelta(hours=1)).strftime("%d %b"), unique(q.filter(E.created_at >= day, E.created_at < day+timedelta(days=1)))))
     response = make_response(render_template("admin/analytics.html", stats=stats, days=days, locations=locations,
         products=products, traffic=traffic, devices=devices, scrolls=scrolls, recent=recent, daily=daily,
-        max_daily=max([n for _, n in daily] or [1]) or 1, geo_configured=bool(os.getenv("ANALYTICS_GEOIP_DB"))))
+        max_daily=max([n for _, n in daily] or [1]) or 1, geo_configured=os.path.isfile(os.getenv("ANALYTICS_GEOIP_DB", ""))))
     response.headers["Cache-Control"] = "no-store"
     return response
+
+_cleanup_lock = Lock()
+_last_cleanup = None
+
+@analytics_bp.before_app_request
+def cleanup_expired():
+    global _last_cleanup
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    if _last_cleanup and now - _last_cleanup < timedelta(days=1):
+        return
+    if not _cleanup_lock.acquire(blocking=False):
+        return
+    try:
+        if _last_cleanup and now - _last_cleanup < timedelta(days=1):
+            return
+        AnalyticsEvent.query.filter(AnalyticsEvent.created_at < now-timedelta(days=90)).delete(synchronize_session=False)
+        db.session.commit()
+        _last_cleanup = now
+    except Exception:
+        db.session.rollback()
+        current_app.logger.warning("Analytics retention cleanup could not complete")
+    finally:
+        _cleanup_lock.release()
+
+@analytics_bp.get("/privacy")
+def privacy():
+    return render_template("privacy.html")
 
 @analytics_bp.cli.command("purge")
 def purge():
