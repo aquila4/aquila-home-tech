@@ -1,4 +1,6 @@
 import unittest
+from datetime import datetime, timedelta, timezone
+from unittest.mock import patch
 from app import create_app, db
 from app.analytics import AnalyticsEvent
 from app.models import AdminUser
@@ -37,6 +39,29 @@ class AnalyticsTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Aquila Analytics", response.data)
         self.assertIn("no-store", response.headers["Cache-Control"])
+    def test_privacy_notice(self):
+        response = self.client.get("/privacy")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Website analytics privacy", response.data)
+
+    def test_retention_cleanup(self):
+        with self.app.app_context():
+            db.session.add(AnalyticsEvent(visitor="c"*32, session_id="d"*32, kind="page_view",
+                path="/", source="Direct / unknown", device="Desktop",
+                created_at=datetime.now(timezone.utc).replace(tzinfo=None)-timedelta(days=91)))
+            db.session.commit()
+        with patch("app.analytics._last_cleanup", None):
+            self.client.get("/privacy")
+        with self.app.app_context():
+            self.assertEqual(AnalyticsEvent.query.count(), 0)
+
+    def test_location_fields(self):
+        with patch("app.analytics.location", return_value=("Nigeria", "Kwara", "Ilorin")):
+            self.assertEqual(self.client.post("/analytics/event", json=self.data).status_code, 204)
+        with self.app.app_context():
+            event = AnalyticsEvent.query.one()
+            self.assertEqual((event.country, event.region, event.city), ("Nigeria", "Kwara", "Ilorin"))
+
     def test_ignore_admin_events(self):
         with self.app.app_context():
             user_id = str(AdminUser.query.first().id)
