@@ -198,7 +198,7 @@ ADMIN_PASSWORD=Admin@1234!
 # Business info (shown in templates)
 WHATSAPP_NUMBER=2348012345678
 BUSINESS_PHONE=+234 801 234 5678
-BUSINESS_EMAIL=info@aquilahometech.com
+BUSINESS_EMAIL=aquilahometech@gmail.com
 BUSINESS_ADDRESS=12 Electronics Road, GRA, Ilorin, Kwara State, Nigeria
 ```
 
@@ -248,7 +248,7 @@ gunicorn --workers 4 --bind 0.0.0.0:8000 run:app
 ## 📞 Business Contact
 
 - **WhatsApp:** +234 801 234 5678
-- **Email:** info@aquilahometech.com
+- **Email:** aquilahometech@gmail.com
 - **Location:** Ilorin, Kwara State, Nigeria
 
 ---

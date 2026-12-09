@@ -32,7 +32,7 @@ class Config:
     # ── Business meta ────────────────────────────────────────────────────────
     WHATSAPP_NUMBER = os.environ.get("WHATSAPP_NUMBER", "2348105208988")
     BUSINESS_PHONE = os.environ.get("BUSINESS_PHONE", "+234 704 792 7308")
-    BUSINESS_EMAIL = os.environ.get("BUSINESS_EMAIL", "info@aquilahometech.com")
+    BUSINESS_EMAIL = os.environ.get("BUSINESS_EMAIL", "aquilahometech@gmail.com")
     BUSINESS_ADDRESS = os.environ.get(
         "BUSINESS_ADDRESS", "12 Electronics Road, GRA, Ilorin, Kwara State, Nigeria"
     )
