@@ -1,0 +1,9 @@
+{% set average, count = product.review_summary %}
+<span class="at-review-summary">
+  {% if count %}
+    <span class="at-review-stars" aria-hidden="true">{% for i in range(1, 6) %}{% if i <= average|round|int %}★{% else %}☆{% endif %}{% endfor %}</span>
+    <span>{{ '%.1f'|format(average) }}/5 <span class="at-review-count">({{ count }} {{ 'review' if count == 1 else 'reviews' }})</span></span>
+  {% else %}
+    <span class="at-review-stars at-review-empty" aria-hidden="true">☆☆☆☆☆</span><span class="at-review-count">No reviews yet</span>
+  {% endif %}
+</span>

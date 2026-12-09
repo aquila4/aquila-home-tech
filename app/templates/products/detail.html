@@ -44,6 +44,7 @@
       <section class="at-detail-info" aria-label="Product information">
         <a class="at-detail-category" href="{{ url_for('products.catalogue', category=product.category.slug) }}">{{ product.category.name }}</a>
         <h1>{{ product.name }}</h1>
+        <a class="at-review-jump" href="#customer-reviews">{% include "partials/review_summary.html" %}</a>
         <div class="at-detail-price">
           <strong>{{ product.formatted_price }}</strong>
           {% if product.old_price and product.old_price > product.price %}<del>₦{{ "{:,.0f}".format(product.old_price) }}</del>{% endif %}
@@ -83,6 +84,7 @@
 
     </div>
     {% endif %}
+    {% include "partials/product_reviews.html" %}
     <div class="showroom-mobile-order">
       <div><small>{{ 'In stock' if product.in_stock else 'Out of stock' }}</small><strong>{{ product.formatted_price }}</strong></div>
       <a href="{{ wa_link }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> {{ 'Order now' if product.in_stock else 'Ask availability' }}</a>

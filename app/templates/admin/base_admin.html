@@ -49,6 +49,9 @@
             <span class="badge bg-danger ms-auto">{{ unread }}</span>
           {% endif %}
         </a>
+        <a href="{{ url_for('admin.reviews') }}" class="admin-nav__link {% if request.endpoint in ('admin.reviews', 'admin.moderate_review') %}active{% endif %}">
+          <i class="bi bi-star"></i> Product reviews
+        </a>
         <a href="{{ url_for('admin.testimonials') }}"
            class="admin-nav__link {% if 'testimonial' in (request.endpoint or '') %}active{% endif %}">
           <i class="bi bi-chat-quote"></i> Testimonials

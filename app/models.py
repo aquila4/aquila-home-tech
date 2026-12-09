@@ -3,6 +3,7 @@ app/models.py – SQLAlchemy ORM models.
 Supports multiple product images and video from any platform.
 """
 from datetime import datetime, timezone
+from functools import cached_property
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
 from app import db, login_manager
@@ -54,6 +55,14 @@ class Product(db.Model):
 
     images = db.relationship("ProductImage", backref="product", lazy="dynamic",
                              cascade="all, delete-orphan", order_by="ProductImage.sort_order")
+
+    reviews = db.relationship("ProductReview", backref="product", lazy="dynamic",
+                              cascade="all, delete-orphan")
+
+    @cached_property
+    def review_summary(self):
+        average, count = db.session.query(db.func.avg(ProductReview.rating), db.func.count(ProductReview.id)).filter(ProductReview.product_id == self.id, ProductReview.is_approved.is_(True)).one()
+        return (float(average or 0), count)
 
     @property
     def formatted_price(self):
@@ -148,3 +157,21 @@ class Testimonial(db.Model):
     rating        = db.Column(db.Integer, default=5)
     is_approved   = db.Column(db.Boolean, default=False)
     created_at    = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class ProductReview(db.Model):
+    __tablename__ = "product_reviews"
+    __table_args__ = (
+        db.CheckConstraint("rating >= 1 AND rating <= 5", name="ck_product_review_rating"),
+        db.UniqueConstraint("product_id", "reviewer_key", name="uq_product_review_reviewer"),
+        db.Index("ix_product_reviews_public", "product_id", "is_approved", "created_at"),
+    )
+    id = db.Column(db.Integer, primary_key=True)
+    product_id = db.Column(db.Integer, db.ForeignKey("products.id"), nullable=False)
+    customer_name = db.Column(db.String(80), nullable=False)
+    reviewer_key = db.Column(db.String(64), nullable=False)
+    rating = db.Column(db.Integer, nullable=False)
+    comment = db.Column(db.Text, nullable=False, default="")
+    is_approved = db.Column(db.Boolean, nullable=False, default=False)
+    admin_reply = db.Column(db.Text, nullable=False, default="")
+    created_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))

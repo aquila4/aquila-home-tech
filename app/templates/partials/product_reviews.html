@@ -1,0 +1,39 @@
+<section class="at-reviews" id="customer-reviews" aria-labelledby="review-title">
+  <div class="at-review-heading"><h2 id="review-title">Customer reviews</h2>{% include "partials/review_summary.html" %}</div>
+  <div class="at-review-grid">
+    <div>
+      {% for review in reviews.items %}
+      <article class="at-review-entry">
+        <div class="at-review-meta"><strong>{{ review.customer_name }}</strong><small>{{ review.created_at.strftime('%d %b %Y') }}</small></div>
+        <span class="at-review-stars" aria-hidden="true">{{ '★' * review.rating }}{{ '☆' * (5 - review.rating) }}</span><span class="visually-hidden">{{ review.rating }} out of 5 stars</span>
+        {% if review.comment %}<p class="at-review-comment">{{ review.comment }}</p>{% endif %}
+        {% if review.admin_reply %}<div class="at-review-reply"><strong>Aquila Tech replied</strong><p>{{ review.admin_reply }}</p></div>{% endif %}
+      </article>
+      {% else %}<p class="at-review-muted">Be the first to share your experience with this product.</p>{% endfor %}
+      {% if reviews.pages > 1 %}
+      <nav class="d-flex align-items-center gap-3 mt-3" aria-label="Review pages">
+        {% if reviews.has_prev %}<a href="{{ url_for('products.detail', slug=product.slug, review_page=reviews.prev_num, _anchor='customer-reviews') }}">Previous</a>{% endif %}
+        <small>Page {{ reviews.page }} of {{ reviews.pages }}</small>
+        {% if reviews.has_next %}<a href="{{ url_for('products.detail', slug=product.slug, review_page=reviews.next_num, _anchor='customer-reviews') }}">Next</a>{% endif %}
+      </nav>
+      {% endif %}
+    </div>
+    <form class="at-review-form" method="post" action="{{ url_for('products.submit_review', slug=product.slug) }}">
+      {{ review_form.hidden_tag() }}
+      <h3>Write a review</h3>
+      <fieldset class="mb-3"><legend class="form-label">Your rating *</legend>
+        <div class="at-star-picker">
+          {% for i in range(5, 0, -1) %}
+          <input type="radio" name="rating" value="{{ i }}" id="review-star-{{ i }}" required><label for="review-star-{{ i }}" title="{{ i }} stars"><span aria-hidden="true">★</span><span class="visually-hidden">{{ i }} {{ 'star' if i == 1 else 'stars' }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div class="mb-3"><label class="form-label" for="customer_name">Display name *</label>{{ review_form.customer_name(class="form-control", maxlength=80, required=true, autocomplete="name") }}</div>
+      <div class="mb-3"><label class="form-label" for="email">Email (not published) *</label>{{ review_form.email(class="form-control", maxlength=254, required=true, autocomplete="email") }}</div>
+      <div class="mb-3"><label class="form-label" for="comment">Your experience (optional)</label>{{ review_form.comment(class="form-control", rows=4, maxlength=1000, placeholder="What did you like or dislike?") }}</div>
+      <div hidden aria-hidden="true"><label for="review-website">Leave blank</label><input id="review-website" name="website" tabindex="-1" autocomplete="off"></div>
+      <p class="at-review-muted small">Reviews are checked before publication. Your email is used to prevent duplicates. Please share an honest experience and do not include personal information.</p>
+      <button class="at-review-submit" type="submit">Submit review</button>
+    </form>
+  </div>
+</section>

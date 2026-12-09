@@ -3,7 +3,7 @@ from flask import render_template, redirect, url_for, flash, request
 from flask_login import login_user, logout_user, login_required, current_user
 from app import db
 from app.blueprints.admin import admin_bp
-from app.models import AdminUser, Product, ProductImage, Category, Inquiry, Testimonial
+from app.models import AdminUser, Product, ProductImage, Category, Inquiry, Testimonial, ProductReview
 from app.forms import LoginForm, ProductForm, CategoryForm, TestimonialForm
 from app.utils import save_product_image, delete_product_image
 
@@ -337,3 +337,46 @@ def toggle_testimonial(tid):
     t.is_approved = not t.is_approved; db.session.commit()
     flash(f"{'Approved' if t.is_approved else 'Hidden'}.", "info")
     return redirect(url_for("admin.testimonials"))
+
+@admin_bp.route("/reviews")
+@login_required
+def reviews():
+    status = request.args.get("status", "pending")
+    if status not in ("pending", "approved", "all"):
+        status = "pending"
+    query = ProductReview.query
+    if status != "all":
+        query = query.filter_by(is_approved=(status == "approved"))
+    product_id = request.args.get("product_id", type=int)
+    if product_id:
+        query = query.filter_by(product_id=product_id)
+    page = max(1, request.args.get("page", 1, type=int))
+    items = query.order_by(ProductReview.created_at.desc(), ProductReview.id.desc()).paginate(page=page, per_page=25, error_out=False)
+    return render_template("reviews.html", reviews=items, status=status, product_id=product_id,
+                           products=Product.query.order_by(Product.name).all(),
+                           pending_count=ProductReview.query.filter_by(is_approved=False).count())
+
+
+@admin_bp.route("/reviews/<int:rid>/moderate", methods=["POST"])
+@login_required
+def moderate_review(rid):
+    review = ProductReview.query.get_or_404(rid)
+    action = request.form.get("action")
+    if action == "delete":
+        db.session.delete(review)
+    elif action == "approve":
+        review.is_approved = True
+    elif action == "hide":
+        review.is_approved = False
+    elif action == "reply":
+        reply = request.form.get("reply", "").strip()
+        if len(reply) > 1000:
+            flash("Reply must be at most 1000 characters.", "warning")
+            return redirect(url_for("admin.reviews", status="all"))
+        review.admin_reply = reply
+    else:
+        flash("Unknown review action.", "warning")
+        return redirect(url_for("admin.reviews", status="all"))
+    db.session.commit()
+    flash("Review updated.", "success")
+    return redirect(url_for("admin.reviews", status="all"))

@@ -62,3 +62,10 @@ class SearchForm(FlaskForm):
         csrf = False
     q        = StringField(validators=[Optional()])
     category = StringField(validators=[Optional()])
+
+
+class ProductReviewForm(FlaskForm):
+    customer_name = StringField("Display name", validators=[DataRequired(), Length(2, 80)], filters=[lambda v: v.strip() if v else v])
+    email = EmailField("Email (not published)", validators=[DataRequired(), Length(max=254), Email()], filters=[lambda v: v.strip().lower() if v else v])
+    rating = SelectField("Rating", choices=[(i, str(i)) for i in range(1, 6)], coerce=int, validators=[DataRequired(), NumberRange(1, 5)])
+    comment = TextAreaField("Your review", validators=[Optional(), Length(max=1000)], filters=[lambda v: v.strip() if v else ""])

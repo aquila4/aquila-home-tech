@@ -2,11 +2,15 @@
 app/blueprints/products/routes.py – Product catalogue, detail, search.
 """
 from urllib.parse import quote_plus
-from flask import render_template, request, abort, current_app, url_for
+from flask import render_template, request, abort, current_app, url_for, redirect, flash
+import hashlib
+import hmac
+from sqlalchemy.exc import IntegrityError
+from app import db
 
 from app.blueprints.products import products_bp
-from app.models import Product, Category
-from app.forms import SearchForm
+from app.models import Product, Category, ProductReview
+from app.forms import SearchForm, ProductReviewForm
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -79,6 +83,8 @@ def detail(slug: str):
         product=product,
         related=related,
         wa_link=wa_link,
+        review_form=ProductReviewForm(),
+        reviews=product.reviews.filter_by(is_approved=True).order_by(ProductReview.created_at.desc(), ProductReview.id.desc()).paginate(page=max(1, request.args.get("review_page", 1, type=int)), per_page=10, error_out=False),
     )
 
 
@@ -88,3 +94,31 @@ def detail(slug: str):
 @products_bp.route("/category/<slug>")
 def by_category(slug: str):
     return catalogue()
+
+
+@products_bp.route("/<slug>/reviews", methods=["POST"])
+def submit_review(slug):
+    product = Product.query.filter_by(slug=slug, is_active=True).first_or_404()
+    target = url_for("products.detail", slug=slug)
+    form = ProductReviewForm()
+    if request.form.get("website"):
+        abort(400)
+    if not form.validate_on_submit():
+        for field, errors in form.errors.items():
+            for error in errors:
+                flash(f"{getattr(form, field).label.text}: {error}", "warning")
+        return redirect(target)
+    key = hmac.new(current_app.secret_key.encode() if isinstance(current_app.secret_key, str) else current_app.secret_key, form.email.data.encode(), hashlib.sha256).hexdigest()
+    if ProductReview.query.filter_by(product_id=product.id, reviewer_key=key).first():
+        flash("A review has already been submitted for this product using this email.", "warning")
+        return redirect(target)
+    db.session.add(ProductReview(product_id=product.id, customer_name=form.customer_name.data,
+                                reviewer_key=key, rating=form.rating.data, comment=form.comment.data or ""))
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        flash("This review could not be saved. It may already have been submitted.", "warning")
+    else:
+        flash("Thank you! Your review has been submitted for moderation.", "success")
+    return redirect(target)

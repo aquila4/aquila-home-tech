@@ -16,6 +16,7 @@
     <div class="pcard__body">
       <span class="pcard__cat">{{ product.category.name }}</span>
       <h6 class="pcard__name"><a href="{{ url_for('products.detail', slug=product.slug) }}">{{ product.name }}</a></h6>
+      {% include "partials/review_summary.html" %}
       <div class="pcard__price-row">
         <span class="pcard__price">{{ product.formatted_price }}</span>
         {% if product.old_price and product.old_price > product.price %}<span class="pcard__old">₦{{ "{:,.0f}".format(product.old_price) }}</span>{% endif %}
