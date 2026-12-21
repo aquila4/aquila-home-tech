@@ -102,8 +102,7 @@
 {% endblock %}
 {% block extra_js %}
 <script>
-<!-- TikTok ViewContent event -->
-<script>
+// TikTok ViewContent event
 (function () {
   if (!window.ttq || typeof window.ttq.track !== 'function') return;
   window.ttq.track('ViewContent', {
@@ -118,7 +117,6 @@
     currency: 'NGN'
   });
 })();
-</script>
 (function(){
   const main = document.getElementById('atMainPhoto');
   const full = document.getElementById('atFullPhoto');
