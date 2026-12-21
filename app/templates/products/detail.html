@@ -102,6 +102,23 @@
 {% endblock %}
 {% block extra_js %}
 <script>
+<!-- TikTok ViewContent event -->
+<script>
+(function () {
+  if (!window.ttq || typeof window.ttq.track !== 'function') return;
+  window.ttq.track('ViewContent', {
+    contents: [{
+      content_id: {{ product.slug|tojson }},
+      content_name: {{ product.name|tojson }},
+      content_type: 'product',
+      price: {{ product.price|float|tojson }},
+      quantity: 1
+    }],
+    value: {{ product.price|float|tojson }},
+    currency: 'NGN'
+  });
+})();
+</script>
 (function(){
   const main = document.getElementById('atMainPhoto');
   const full = document.getElementById('atFullPhoto');
